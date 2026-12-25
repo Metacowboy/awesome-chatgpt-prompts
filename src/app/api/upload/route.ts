@@ -4,7 +4,7 @@ import { getStoragePlugin } from "@/lib/plugins/registry";
 import sharp from "sharp";
 
 const MAX_IMAGE_SIZE = 4 * 1024 * 1024; // 4MB for images
-const MAX_VIDEO_SIZE = 4 * 1024 * 1024; // 4MB for videos (Vercel serverless limit)
+const MAX_VIDEO_SIZE = 90 * 1024 * 1024; // 90MB for videos (self-hosted; Cloudflare-Tunnel-Limit 100MB)
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
 const ALLOWED_VIDEO_TYPES = ["video/mp4"];
 

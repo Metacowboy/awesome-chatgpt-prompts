@@ -116,7 +116,7 @@ export default async function ClassifierPage({ params }: ClassifierPageProps) {
 
   const [userVote, changeRequests, versions] = await Promise.all([
     session?.user
-      ? db.promptVote.findUnique({ where: { userId_promptId: { userId: session.user.id, promptId: row.id } }, select: { userId: true } })
+      ? db.promptVote.findFirst({ where: { userId: session.user.id, promptId: row.id }, select: { userId: true } })
       : null,
     db.changeRequest.findMany({
       where: { promptId: row.id },

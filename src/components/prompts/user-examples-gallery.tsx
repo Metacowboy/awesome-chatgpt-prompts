@@ -11,6 +11,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { getEmbedThumbnail } from "./video-embed";
 
 interface UserExample {
   id: string;
@@ -143,7 +144,7 @@ export function UserExamplesGallery({
                       : "border-transparent hover:border-muted-foreground/30"
                   )}
                 >
-                  {promptType === "VIDEO" ? (
+                  {promptType === "VIDEO" && !getEmbedThumbnail(example.mediaUrl) ? (
                     <video
                       src={example.mediaUrl}
                       className="w-full h-full object-cover"
@@ -152,7 +153,7 @@ export function UserExamplesGallery({
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={example.mediaUrl}
+                      src={getEmbedThumbnail(example.mediaUrl) || example.mediaUrl}
                       alt={example.comment || t("userExample")}
                       className="w-full h-full object-cover"
                     />

@@ -23,6 +23,7 @@ interface InfinitePromptListProps {
     tag?: string; 
     sort?: string;
     trending?: string;
+    date?: string;
   };
 }
 
@@ -107,6 +108,7 @@ export function InfinitePromptList({
       if (filters.tag) params.set("tag", filters.tag);
       if (filters.sort) params.set("sort", filters.sort);
       if (filters.trending) params.set("trending", filters.trending);
+      if (filters.date) params.set("date", filters.date);
 
       const response = await fetch(`/api/prompts?${params.toString()}`, {
         signal: controller.signal,

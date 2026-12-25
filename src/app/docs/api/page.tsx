@@ -394,7 +394,7 @@ curl -X POST ${baseUrl}/api/mcp \\
                     <TableCell className="font-mono text-xs">description</TableCell>
                     <TableCell className="text-muted-foreground text-xs">string</TableCell>
                     <TableCell className="text-xs">No</TableCell>
-                    <TableCell className="text-muted-foreground text-sm">Optional description (max 500 chars)</TableCell>
+                    <TableCell className="text-muted-foreground text-sm">Optional description (max 20000 chars)</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-mono text-xs">tags</TableCell>
@@ -562,7 +562,7 @@ curl -X POST ${baseUrl}/api/mcp \\
                     <TableCell className="font-mono text-xs">description</TableCell>
                     <TableCell className="text-muted-foreground text-xs">string</TableCell>
                     <TableCell className="text-xs">No</TableCell>
-                    <TableCell className="text-muted-foreground text-sm">Optional description (max 500 chars)</TableCell>
+                    <TableCell className="text-muted-foreground text-sm">Optional description (max 20000 chars)</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-mono text-xs">tags</TableCell>

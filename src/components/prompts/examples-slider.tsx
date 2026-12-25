@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getEmbedThumbnail } from "./video-embed";
 
 interface ExamplesSliderProps {
   examples: Array<{
@@ -56,9 +57,11 @@ export function ExamplesSlider({
         className="flex flex-col transition-transform duration-500 ease-in-out h-full"
         style={{ transform: `translateY(-${currentIndex * 100}%)` }}
       >
-        {allMedia.map((media) => (
+        {allMedia.map((media) => {
+          const embedThumb = getEmbedThumbnail(media.mediaUrl);
+          return (
           <div key={media.id} className="w-full h-full flex-shrink-0">
-            {isVideo ? (
+            {isVideo && !embedThumb ? (
               <video
                 src={media.mediaUrl}
                 className="w-full h-full object-cover"
@@ -69,13 +72,14 @@ export function ExamplesSlider({
               />
             ) : (
               <img
-                src={media.mediaUrl}
+                src={embedThumb || media.mediaUrl}
                 alt={title}
                 className="w-full h-full object-cover object-top"
               />
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* User tag - positioned at bottom, just above title */}

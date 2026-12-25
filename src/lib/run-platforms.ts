@@ -68,6 +68,7 @@ export const codePlatforms: Platform[] = [
 
 // Chat platforms (AI assistants)
 export const chatPlatforms: Platform[] = [
+  { id: "hermes-comfyui", name: "Hermes → ComfyUI", baseUrl: "https://iris.metacowboy.com/" },
   { id: "chatgpt", name: "ChatGPT", baseUrl: "https://chatgpt.com" },
   { id: "claude", name: "Claude", baseUrl: "https://claude.ai/new" },
   { id: "copilot", name: "Microsoft Copilot", baseUrl: "https://copilot.microsoft.com", supportsQuerystring: false },
@@ -140,6 +141,16 @@ export function buildUrl(platformId: string, baseUrl: string, promptText: string
       return `${baseUrl}?prompt=${encoded}`;
     case "chatgpt":
       return `${baseUrl}/?q=${encoded}`;
+    case "hermes-comfyui": {
+      const systemPrompt = [
+        "Systemanweisung: Führe den folgenden Prompt mit dem lokalen ComfyUI aus (ComfyUI REST API http://localhost:8188, Skill comfyui-local-generation).",
+        "Verwende für die Bild- bzw. Videogenerierung das beste verfügbare Modell und die passenden LoRAs.",
+        "",
+        "Prompt:",
+        promptText,
+      ].join("\n");
+      return `${baseUrl}?q=${encodeURIComponent(systemPrompt)}`;
+    }
     case "claude":
       return `${baseUrl}?q=${encoded}`;
     case "copilot":

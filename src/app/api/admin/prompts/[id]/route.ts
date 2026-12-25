@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import fsp from "fs/promises";
+import path from "path";
 
 // DELETE - Hard delete a prompt (admin only)
 export async function DELETE(
@@ -39,7 +41,7 @@ export async function DELETE(
     // Check if prompt exists
     const prompt = await db.prompt.findUnique({
       where: { id },
-      select: { id: true, title: true },
+      select: { id: true, title: true, mediaUrl: true },
     });
 
     if (!prompt) {
@@ -53,6 +55,20 @@ export async function DELETE(
     await db.prompt.delete({
       where: { id },
     });
+
+    // Also remove locally stored media file (if any)
+    if (prompt.mediaUrl && prompt.mediaUrl.startsWith("/api/media/")) {
+      try {
+        const baseDir = path.resolve(process.env.LOCAL_STORAGE_DIR || path.join(process.cwd(), "uploads"));
+        const rel = decodeURIComponent(prompt.mediaUrl.slice("/api/media/".length).split("?")[0]);
+        const fullPath = path.resolve(baseDir, rel);
+        if (fullPath.startsWith(baseDir + path.sep)) {
+          await fsp.unlink(fullPath);
+        }
+      } catch {
+        // Media file missing/unremovable - prompt is already deleted
+      }
+    }
 
     return NextResponse.json({
       success: true,

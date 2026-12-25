@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ImageIcon, AlertTriangle } from "lucide-react";
 import { AudioPlayer } from "./audio-player";
 import { UserExamplesGallery } from "./user-examples-gallery";
+import { VideoEmbed, getEmbedUrl } from "./video-embed";
 
 interface UserExample {
   id: string;
@@ -87,12 +88,16 @@ export function MediaPreviewWithExamples({
     <div className="space-y-3">
       <div className="rounded-lg overflow-hidden border bg-muted/30 relative">
         {type === "VIDEO" ? (
-          <video
+          getEmbedUrl(displayUrl) ? (
+            <VideoEmbed url={displayUrl} title={displayTitle} />
+          ) : (
+            <video
             src={displayUrl}
             controls
             className="w-full max-h-[500px] object-contain block"
             onError={() => setHasError(true)}
           />
+          )
         ) : type === "AUDIO" ? (
           <AudioPlayer
             src={displayUrl}

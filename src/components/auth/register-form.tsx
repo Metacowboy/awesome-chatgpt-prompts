@@ -93,7 +93,7 @@ export function RegisterForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+      <form onSubmit={form.handleSubmit(onSubmit)} method="post" autoComplete="on" className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <FormField
             control={form.control}
@@ -102,7 +102,7 @@ export function RegisterForm() {
               <FormItem className="space-y-1">
                 <FormLabel className="text-xs">{t("name")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="John Doe" className="h-8 text-sm" disabled={isLoading} {...field} />
+                  <Input id="register-name" placeholder="John Doe" autoComplete="name" className="h-8 text-sm" disabled={isLoading} {...field} />
                 </FormControl>
                 <FormMessage className="text-xs" />
               </FormItem>
@@ -115,7 +115,7 @@ export function RegisterForm() {
               <FormItem className="space-y-1">
                 <FormLabel className="text-xs">{t("username")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="johndoe" className="h-8 text-sm" disabled={isLoading} {...field} />
+                  <Input id="register-username" placeholder="johndoe" autoComplete="username" className="h-8 text-sm" disabled={isLoading} {...field} />
                 </FormControl>
                 <FormMessage className="text-xs" />
               </FormItem>
@@ -129,7 +129,7 @@ export function RegisterForm() {
             <FormItem className="space-y-1">
               <FormLabel className="text-xs">{t("email")}</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="name@example.com" className="h-8 text-sm" disabled={isLoading} {...field} />
+                <Input id="register-email" type="email" placeholder="name@example.com" autoComplete="email" className="h-8 text-sm" disabled={isLoading} {...field} />
               </FormControl>
               <FormMessage className="text-xs" />
             </FormItem>
@@ -143,7 +143,7 @@ export function RegisterForm() {
               <FormItem className="space-y-1">
                 <FormLabel className="text-xs">{t("password")}</FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="••••••••" className="h-8 text-sm" disabled={isLoading} {...field} />
+                  <Input type="password" placeholder="••••••••" autoComplete="new-password" className="h-8 text-sm" disabled={isLoading} {...field} />
                 </FormControl>
                 <FormMessage className="text-xs" />
               </FormItem>
@@ -156,7 +156,7 @@ export function RegisterForm() {
               <FormItem className="space-y-1">
                 <FormLabel className="text-xs">{t("confirmPassword")}</FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="••••••••" className="h-8 text-sm" disabled={isLoading} {...field} />
+                  <Input type="password" placeholder="••••••••" autoComplete="new-password" className="h-8 text-sm" disabled={isLoading} {...field} />
                 </FormControl>
                 <FormMessage className="text-xs" />
               </FormItem>

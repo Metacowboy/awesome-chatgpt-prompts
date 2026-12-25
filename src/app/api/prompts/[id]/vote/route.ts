@@ -28,21 +28,37 @@ export async function POST(
     const denied = await checkPromptAccess(prompt);
     if (denied) return denied;
 
-    // Check if already voted
-    const existing = await db.promptVote.findUnique({
-      where: {
-        userId_promptId: {
-          userId: session.user.id,
-          promptId,
-        },
-      },
-    });
+    const sessionUser = session.user as { id: string; role?: string };
+    const isAdmin = sessionUser.role === "ADMIN";
 
-    if (existing) {
-      return NextResponse.json(
-        { error: "already_voted", message: "You have already upvoted this prompt" },
-        { status: 400 }
-      );
+    if (isAdmin) {
+      // Admins may upvote the same prompt up to 5x per day
+      const startOfDay = new Date();
+      startOfDay.setHours(0, 0, 0, 0);
+      const todaysVotes = await db.promptVote.count({
+        where: {
+          userId: sessionUser.id,
+          promptId,
+          createdAt: { gte: startOfDay },
+        },
+      });
+      if (todaysVotes >= 5) {
+        return NextResponse.json(
+          { error: "daily_vote_limit", message: "Tageslimit erreicht: maximal 5 Votes pro Bild und Tag" },
+          { status: 400 }
+        );
+      }
+    } else {
+      // Regular users may upvote a prompt once
+      const existing = await db.promptVote.findFirst({
+        where: { userId: sessionUser.id, promptId },
+      });
+      if (existing) {
+        return NextResponse.json(
+          { error: "already_voted", message: "You have already upvoted this prompt" },
+          { status: 400 }
+        );
+      }
     }
 
     // Create vote

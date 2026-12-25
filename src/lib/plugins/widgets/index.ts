@@ -6,26 +6,13 @@ import {
   type WidgetPlacement,
   type InjectedWidget,
 } from "./types";
-import { coderabbitWidget } from "./coderabbit";
-import { bookWidget } from "./book";
-import { textreamWidget } from "./textream";
-import { commandcodeWidget } from "./commandcode";
-import { spacefastWidget } from "./spacefast";
-import { soundboostWidget } from "./soundboost";
-import { ironbeeWidget } from "./ironbee";
 
 export * from "./types";
 
 // Registry of all widget plugins; widgets on the same slot go in this order, so IronBee's card comes before CodeRabbit's on Vibe Coding
-const widgetPlugins: WidgetPlugin[] = [
-  ironbeeWidget,
-  coderabbitWidget,
-  bookWidget,
-  textreamWidget,
-  commandcodeWidget,
-  spacefastWidget,
-  soundboostWidget,
-];
+const widgetPlugins: WidgetPlugin[] = [];
+
+// All widget plugins (sponsor cards) were disabled for this instance.
 
 /**
  * Get all registered widget plugins

@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { promptListTypeWhere } from "@/lib/prompt-list";
 import { isTrending, trendingWhere } from "@/lib/trending";
 import { createPrompt } from "@/lib/prompt-write";
+import { localDayRangeUtc } from "@/lib/date-range";
 
 // Create prompt
 export async function POST(request: Request) {
@@ -66,6 +67,7 @@ export async function GET(request: Request) {
     const sort = searchParams.get("sort");
     const q = searchParams.get("q");
     const trending = searchParams.get("trending");
+    const date = searchParams.get("date");
 
     const where: Record<string, unknown> = {
       isPrivate: false,
@@ -108,6 +110,13 @@ export async function GET(request: Request) {
       ];
     }
 
+    if (date) {
+      const range = localDayRangeUtc(date);
+      if (range) {
+        where.createdAt = { gte: range.gte, lt: range.lt };
+      }
+    }
+
     // Build order by clause
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let orderBy: any = { createdAt: "desc" };
@@ -115,6 +124,8 @@ export async function GET(request: Request) {
       orderBy = { createdAt: "asc" };
     } else if (sort === "upvotes") {
       orderBy = { votes: { _count: "desc" } };
+    } else if (sort === "updated") {
+      orderBy = { updatedAt: "desc" };
     }
 
     const [promptsRaw, total] = await Promise.all([

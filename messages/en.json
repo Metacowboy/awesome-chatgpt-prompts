@@ -418,7 +418,17 @@
     "learnHowToWritePrompts": "Learn how to write effective prompts →",
     "structuredFormatDetected": "{format} format detected",
     "structuredFormatWarningDescription": "Your prompt content looks like structured data. Consider switching to structured mode for better syntax highlighting and validation.",
-    "switchToStructured": "Switch to {format}"
+    "switchToStructured": "Switch to {format}",
+    "referenceMaterials": "Reference materials",
+    "addReference": "Add reference images",
+    "removeReference": "Remove reference image",
+    "referenceImageAlt": "Reference image {n}",
+    "previousReference": "Previous reference images",
+    "nextReference": "Next reference images",
+    "referenceUploadError": "Failed to upload reference image",
+    "referenceSaveError": "Failed to save reference images",
+    "referenceMaxError": "Maximum {max} reference images",
+    "referenceSaved": "Reference images saved"
   },
   "changeRequests": {
     "title": "Change Requests",

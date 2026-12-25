@@ -125,7 +125,7 @@ export function RunPromptButton({
       const finalContent = getContentWithVariables 
         ? getContentWithVariables(variableValues) 
         : content;
-      
+
       if (pendingPlatform.supportsQuerystring === false) {
         navigator.clipboard.writeText(finalContent);
         setDialogOpen(true);
@@ -189,9 +189,11 @@ export function RunPromptButton({
   const isMediaPrompt = promptType === "IMAGE" || promptType === "VIDEO";
 
   // Get platforms based on active tab, merge with media platforms
-  // Sponsors go to top, then rest sorted alphabetically
+  // Hermes → ComfyUI is always first, then sponsors, then the rest alphabetically
   const basePlatforms = activeTab === "code" ? codePlatforms : chatPlatforms;
-  const sortedBasePlatforms = [...basePlatforms].sort((a, b) => {
+  const sortPlatforms = (list: Platform[]) => [...list].sort((a, b) => {
+    if (a.id === "hermes-comfyui" && b.id !== "hermes-comfyui") return -1;
+    if (b.id === "hermes-comfyui" && a.id !== "hermes-comfyui") return 1;
     // Sponsors first (unless useCloneBranding is true)
     if (!useCloneBranding) {
       if (a.sponsor && !b.sponsor) return -1;
@@ -199,16 +201,13 @@ export function RunPromptButton({
     }
     return a.name.localeCompare(b.name);
   });
+  const sortedBasePlatforms = sortPlatforms(basePlatforms);
   
-  const activePlatforms = isMediaPrompt
-    ? [...mediaPlatforms, ...sortedBasePlatforms]
-    : [...sortedBasePlatforms, ...mediaPlatforms].sort((a, b) => {
-        if (!useCloneBranding) {
-          if (a.sponsor && !b.sponsor) return -1;
-          if (!a.sponsor && b.sponsor) return 1;
-        }
-        return a.name.localeCompare(b.name);
-      });
+  const activePlatforms = sortPlatforms(
+    isMediaPrompt
+      ? [...mediaPlatforms, ...sortedBasePlatforms]
+      : [...sortedBasePlatforms, ...mediaPlatforms]
+  );
 
   // Render platform item for mobile
   const renderMobilePlatform = (platform: Platform) => {

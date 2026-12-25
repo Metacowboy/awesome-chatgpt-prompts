@@ -1,48 +1,54 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import { Calendar } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface AnimatedDateProps {
   date: Date;
-  relativeText: string;
   locale?: string;
 }
 
-export function AnimatedDate({ date, relativeText, locale = "en" }: AnimatedDateProps) {
-  const [showExact, setShowExact] = useState(false);
+function pad(n: number): string {
+  return n < 10 ? `0${n}` : `${n}`;
+}
 
-  const exactDate = new Intl.DateTimeFormat(locale, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
+function ymd(d: Date, utc: boolean): string {
+  const y = utc ? d.getUTCFullYear() : d.getFullYear();
+  const m = (utc ? d.getUTCMonth() : d.getMonth()) + 1;
+  const day = utc ? d.getUTCDate() : d.getDate();
+  return `${y}-${pad(m)}-${pad(day)}`;
+}
+
+function hm(d: Date, utc: boolean): string {
+  const h = utc ? d.getUTCHours() : d.getHours();
+  const mi = utc ? d.getUTCMinutes() : d.getMinutes();
+  return `${pad(h)}:${pad(mi)}`;
+}
+
+export function AnimatedDate({ date }: AnimatedDateProps) {
+  const target = new Date(date);
+  const targetTime = target.getTime();
+  const isoYmd = ymd(target, true);
+
+  const [text, setText] = useState(isoYmd);
+  const [tooltip, setTooltip] = useState(`${isoYmd} ${hm(target, true)} UTC`);
+
+  useEffect(() => {
+    const d = new Date(targetTime);
+    const local = ymd(d, false);
+    setText(local);
+    setTooltip(`${local} ${hm(d, false)}`);
+  }, [targetTime]);
 
   return (
-    <div
-      onMouseEnter={() => setShowExact(true)}
-      onMouseLeave={() => setShowExact(false)}
-      className="flex items-center gap-1 cursor-default"
+    <Link
+      href={`/prompts?date=${text}`}
+      title={tooltip}
+      className="flex items-center gap-1.5 hover:underline"
     >
       <Calendar className="h-4 w-4" />
-      <span className="relative overflow-hidden h-5 text-left">
-        <span
-          className={`block transition-transform duration-300 ease-in-out ${
-            showExact ? "-translate-y-full" : "translate-y-0"
-          }`}
-        >
-          {relativeText}
-        </span>
-        <span
-          className={`block transition-transform duration-300 ease-in-out ${
-            showExact ? "-translate-y-full" : "translate-y-0"
-          }`}
-        >
-          {exactDate}
-        </span>
-      </span>
-    </div>
+      <span suppressHydrationWarning>{text}</span>
+    </Link>
   );
 }

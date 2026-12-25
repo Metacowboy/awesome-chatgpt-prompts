@@ -347,6 +347,7 @@ export function PromptFilters({ categories, tags, currentFilters, aiSearchEnable
             <SelectItem value="newest">{t("search.newest")}</SelectItem>
             <SelectItem value="oldest">{t("search.oldest")}</SelectItem>
             <SelectItem value="upvotes">{t("search.mostUpvoted")}</SelectItem>
+            <SelectItem value="updated">{t("discovery.recentlyUpdated")}</SelectItem>
           </SelectContent>
         </Select>
       </div>

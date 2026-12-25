@@ -1,5 +1,6 @@
 import { registerStoragePlugin } from "../registry";
 import { urlStoragePlugin } from "./url";
+import { localStoragePlugin } from "./local";
 
 const ENABLED_STORAGE: string = process.env.ENABLED_STORAGE || "url";
 
@@ -8,6 +9,11 @@ export function registerBuiltInStoragePlugins(): void {
   if (ENABLED_STORAGE === "url") {
     registerStoragePlugin(urlStoragePlugin);
     return
+  }
+
+  if (ENABLED_STORAGE === "local") {
+    registerStoragePlugin(localStoragePlugin);
+    return;
   }
 
   if (ENABLED_STORAGE === "s3") {

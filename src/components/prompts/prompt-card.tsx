@@ -18,11 +18,13 @@ import { InjectedActionButton } from "@/components/action-buttons/injected-actio
 import { useActionButton } from "@/components/action-buttons/use-action-button";
 import { VariableFillModal, hasVariables, renderContentWithVariables } from "@/components/prompts/variable-fill-modal";
 import { ExamplesSlider } from "@/components/prompts/examples-slider";
+import { getEmbedThumbnail } from "@/components/prompts/video-embed";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PromptAuthor } from "@/components/prompts/prompt-author";
 import { AudioPlayer } from "@/components/prompts/audio-player";
 import { TrendingBadge } from "@/components/prompts/trending-badge";
-import { UpvoteCount } from "@/components/prompts/upvote-count";
+import { UpvoteButton } from "@/components/prompts/upvote-button";
+import { useSession } from "next-auth/react";
 import { isTrending } from "@/lib/trending";
 import {
   Tooltip,
@@ -110,6 +112,7 @@ export function PromptCard(props: PromptCardProps) {
 }
 
 function StandardPromptCard({ prompt, showPinButton = false, isPinned = false }: PromptCardProps) {
+  const { data: session } = useSession();
   const t = useTranslations("prompts");
   const tCommon = useTranslations("common");
   const _locale = useLocale();
@@ -125,6 +128,8 @@ function StandardPromptCard({ prompt, showPinButton = false, isPinned = false }:
   const isStructuredInput = !!prompt.structuredFormat;
   const isAudio = prompt.type === "AUDIO";
   const isVideo = prompt.type === "VIDEO";
+  // YouTube/Vimeo-Videos werden als Thumbnail + Link dargestellt (Embed gibt es auf der Detailseite)
+  const embedThumbnail = isVideo && prompt.mediaUrl ? getEmbedThumbnail(prompt.mediaUrl) : null;
   const hasMediaBackground = prompt.type === "IMAGE" || isVideo || (isStructuredInput && !!prompt.mediaUrl && !isAudio);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [_isVisible, setIsVisible] = useState(false);
@@ -218,25 +223,29 @@ function StandardPromptCard({ prompt, showPinButton = false, isPinned = false }:
                 title={prompt.title}
                 isVideo={isVideo}
               />
-            ) : isVideo ? (
-              <video
-                ref={videoRef}
-                src={prompt.mediaUrl}
-                className="w-full object-cover"
-                style={{ maxHeight: "400px" }}
-                muted
-                loop
-                playsInline
-                preload="metadata"
-              />
+            ) : isVideo && !embedThumbnail ? (
+              <Link href={getPromptUrl(prompt.id, prompt.slug)} prefetch={false} className="block">
+                <video
+                  ref={videoRef}
+                  src={prompt.mediaUrl}
+                  className="w-full object-cover"
+                  style={{ maxHeight: "400px" }}
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                />
+              </Link>
             ) : (
-              <img
-                src={prompt.mediaUrl}
-                alt={prompt.title}
-                className="w-full object-cover object-top"
-                style={{ maxHeight: "400px" }}
-                onError={() => setImageError(true)}
-              />
+              <Link href={getPromptUrl(prompt.id, prompt.slug)} prefetch={false} className="block">
+                <img
+                  src={embedThumbnail || prompt.mediaUrl}
+                  alt={prompt.title}
+                  className="w-full object-cover object-top"
+                  style={{ maxHeight: "400px" }}
+                  onError={() => setImageError(true)}
+                />
+              </Link>
             )
           ) : (
             <div className="h-32 flex items-center justify-center">
@@ -397,7 +406,14 @@ function StandardPromptCard({ prompt, showPinButton = false, isPinned = false }:
             ) : null}
           </div>
           <div className="flex items-center gap-2">
-            <UpvoteCount count={prompt.voteCount} />
+            <UpvoteButton
+              promptId={prompt.id}
+              initialVoted={false}
+              initialCount={prompt.voteCount}
+              isLoggedIn={!!session?.user}
+              size="sm"
+              className="p-0.5 rounded hover:bg-accent"
+            />
             <button
               onClick={handleCopyClick}
               className="p-1 rounded hover:bg-accent"

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ImageIcon, AlertTriangle } from "lucide-react";
 import { AudioPlayer } from "./audio-player";
+import { VideoEmbed, getEmbedUrl } from "./video-embed";
 
 interface MediaPreviewProps {
   mediaUrl: string;
@@ -35,12 +36,16 @@ export function MediaPreview({ mediaUrl, title, type }: MediaPreviewProps) {
   return (
     <div className="rounded-lg overflow-hidden border bg-muted/30 relative">
       {type === "VIDEO" ? (
-        <video
-          src={mediaUrl}
-          controls
-          className="w-full max-h-[500px] object-contain block"
-          onError={() => setHasError(true)}
-        />
+        getEmbedUrl(mediaUrl) ? (
+          <VideoEmbed url={mediaUrl} title={title} />
+        ) : (
+          <video
+            src={mediaUrl}
+            controls
+            className="w-full max-h-[500px] object-contain block"
+            onError={() => setHasError(true)}
+          />
+        )
       ) : type === "AUDIO" ? (
         <AudioPlayer
           src={mediaUrl}

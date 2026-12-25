@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { z } from "zod";
 import { checkPromptAccess } from "@/lib/prompt-access";
+import { importMediaToLocal } from "@/lib/local-media-import";
 
 const addExampleSchema = z.object({
   mediaUrl: z.string().url(),
@@ -81,9 +82,20 @@ export async function POST(
       return NextResponse.json({ error: "Cannot add example to private prompt" }, { status: 403 });
     }
 
+    // Reference images sent by the importer/API are always imported into local storage
+    let localMediaUrl: string;
+    try {
+      localMediaUrl = await importMediaToLocal(mediaUrl);
+    } catch (error) {
+      return NextResponse.json(
+        { error: "media_import_failed", message: error instanceof Error ? error.message : "Could not import media" },
+        { status: 400 }
+      );
+    }
+
     const example = await db.userPromptExample.create({
       data: {
-        mediaUrl,
+        mediaUrl: localMediaUrl,
         comment: comment || null,
         promptId,
         userId: session.user.id,

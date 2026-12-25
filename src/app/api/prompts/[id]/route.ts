@@ -66,14 +66,7 @@ export async function GET(
     // Check if logged-in user has voted
     let hasVoted = false;
     if (session?.user?.id) {
-      const vote = await db.promptVote.findUnique({
-        where: {
-          userId_promptId: {
-            userId: session.user.id,
-            promptId: id,
-          },
-        },
-      });
+      const vote = await db.promptVote.findFirst({ where: { userId: session.user.id, promptId: id, } });
       hasVoted = !!vote;
     }
 

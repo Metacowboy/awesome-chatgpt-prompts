@@ -70,7 +70,7 @@ export function LoginForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+      <form onSubmit={form.handleSubmit(onSubmit)} method="post" autoComplete="on" className="space-y-3">
         <FormField
           control={form.control}
           name="email"
@@ -78,7 +78,7 @@ export function LoginForm() {
             <FormItem className="space-y-1">
               <FormLabel className="text-xs">{t("email")}</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="name@example.com" className="h-8 text-sm" disabled={isLoading} {...field} />
+                <Input id="login-email" type="email" placeholder="name@example.com" autoComplete="username" className="h-8 text-sm" disabled={isLoading} {...field} />
               </FormControl>
               <FormMessage className="text-xs" />
             </FormItem>
@@ -91,7 +91,7 @@ export function LoginForm() {
             <FormItem className="space-y-1">
               <FormLabel className="text-xs">{t("password")}</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="••••••••" className="h-8 text-sm" disabled={isLoading} {...field} />
+                <Input id="login-password" type="password" placeholder="••••••••" autoComplete="current-password" className="h-8 text-sm" disabled={isLoading} {...field} />
               </FormControl>
               <FormMessage className="text-xs" />
             </FormItem>

@@ -18,6 +18,7 @@ import {
   type ClassifierFields,
 } from "@/lib/classifiers/change-snapshot";
 import { parseClassifierConfig } from "@/lib/classifiers/schema";
+import { importMediaList } from "@/lib/local-media-import";
 import { allocateClassifierSlug, checkClassifierWrite, classifierContent } from "@/lib/classifiers/write";
 
 /**
@@ -38,9 +39,18 @@ function fail(status: number, error: string, message: string, extra: Record<stri
   return { ok: false, status, body: { error, message, ...extra } };
 }
 
+const referenceImageUrlSchema = z
+  .string()
+  .min(1)
+  .max(2000)
+  .refine(
+    (u) => u.startsWith("/api/media/") || u.startsWith("https://") || u.startsWith("http://"),
+    "Invalid image URL"
+  );
+
 export const promptCreateSchema = z.object({
   title: z.string().min(1).max(200),
-  description: z.string().max(500).optional(),
+  description: z.string().max(20000).optional(),
   /** Required except for classifiers, whose content is derived from their fields */
   content: z.string().min(1).optional(),
   type: z.enum(["TEXT", "IMAGE", "VIDEO", "AUDIO", "SKILL", "TASTE", "BOT", "CLASSIFIER"]), // Output type, SKILL, TASTE, BOT or CLASSIFIER
@@ -50,6 +60,7 @@ export const promptCreateSchema = z.object({
   contributorIds: z.array(z.string()).optional(),
   isPrivate: z.boolean(),
   mediaUrl: z.string().url().optional().or(z.literal("")),
+  referenceImages: z.array(referenceImageUrlSchema).max(30).optional(),
   requiresMediaUpload: z.boolean().optional(),
   requiredMediaType: z.enum(["IMAGE", "VIDEO", "DOCUMENT"]).optional(),
   requiredMediaCount: z.number().int().min(1).max(10).optional(),
@@ -88,7 +99,7 @@ export const promptCreateSchema = z.object({
 
 export const promptUpdateSchema = z.object({
   title: z.string().min(1).max(200).optional(),
-  description: z.string().max(500).optional(),
+  description: z.string().max(20000).optional(),
   content: z.string().min(1).optional(),
   type: z.enum(["TEXT", "IMAGE", "VIDEO", "AUDIO", "SKILL", "TASTE", "BOT", "CLASSIFIER"]).optional(), // Output type, SKILL, TASTE, BOT or CLASSIFIER
   structuredFormat: z.enum(["JSON", "YAML"]).optional().nullable(),
@@ -97,6 +108,7 @@ export const promptUpdateSchema = z.object({
   contributorIds: z.array(z.string()).optional(),
   isPrivate: z.boolean().optional(),
   mediaUrl: z.string().url().optional().or(z.literal("")).nullable(),
+  referenceImages: z.array(referenceImageUrlSchema).max(30).optional(),
   requiresMediaUpload: z.boolean().optional(),
   requiredMediaType: z.enum(["IMAGE", "VIDEO", "DOCUMENT"]).optional().nullable(),
   requiredMediaCount: z.number().int().min(1).max(10).optional().nullable(),
@@ -148,8 +160,18 @@ export async function createPrompt(user: PromptWriter, body: unknown) {
     return fail(400, "validation_error", "Invalid input", { details: parsed.error.issues });
   }
 
-  const { title, description: submittedDescription, content: submittedContent, type, structuredFormat, categoryId, tagIds, contributorIds, isPrivate, mediaUrl, requiresMediaUpload, requiredMediaType, requiredMediaCount, bestWithModels, bestWithMCP, workflowLink, botPlatforms, botPlatform, botIcon, botColor, computerRequirements, installUrl, botConfig, pairings, classifier } = parsed.data;
+  const { title, description: submittedDescription, content: submittedContent, type, structuredFormat, categoryId, tagIds, contributorIds, isPrivate, mediaUrl, referenceImages, requiresMediaUpload, requiredMediaType, requiredMediaCount, bestWithModels, bestWithMCP, workflowLink, botPlatforms, botPlatform, botIcon, botColor, computerRequirements, installUrl, botConfig, pairings, classifier } = parsed.data;
   const isBot = type === "BOT";
+
+  // Reference images posted via API are always imported into local storage (only reference images)
+  let resolvedReferenceImages: string[] | undefined;
+  if (referenceImages && referenceImages.length > 0) {
+    try {
+      resolvedReferenceImages = await importMediaList(referenceImages);
+    } catch (error) {
+      return fail(400, "media_import_failed", `Could not import reference images: ${error instanceof Error ? error.message : "download failed"}`);
+    }
+  }
 
   // Classifiers: validated structured fields, a stable URL slug, and content derived from the fields
   let classifierData: { slug: string; fields: ClassifierFields; content: string } | null = null;
@@ -290,6 +312,7 @@ export async function createPrompt(user: PromptWriter, body: unknown) {
       structuredFormat: structuredFormat || null,
       isPrivate,
       mediaUrl: mediaUrl || null,
+      ...(resolvedReferenceImages !== undefined && { referenceImages: resolvedReferenceImages }),
       requiresMediaUpload: requiresMediaUpload || false,
       requiredMediaType: requiresMediaUpload ? requiredMediaType : null,
       requiredMediaCount: requiresMediaUpload ? requiredMediaCount : null,
@@ -452,7 +475,21 @@ export async function updatePrompt(user: PromptWriter, id: string, body: unknown
     return fail(400, "validation_error", "Invalid input", { details: parsed.error.issues });
   }
 
-  const { tagIds, contributorIds, categoryId, mediaUrl, title, bestWithModels, bestWithMCP, workflowLink, installUrl, botPlatforms, botPlatform, botIcon, botColor, pairings, isUnlisted, classifier, ...data } = parsed.data;
+  const { tagIds, contributorIds, categoryId, mediaUrl, referenceImages, title, bestWithModels, bestWithMCP, workflowLink, installUrl, botPlatforms, botPlatform, botIcon, botColor, pairings, isUnlisted, classifier, ...data } = parsed.data;
+
+  // Reference images posted via API are always imported into local storage (only reference images)
+  let resolvedReferenceImages: string[] | undefined;
+  if (referenceImages !== undefined) {
+    if (referenceImages.length > 0) {
+      try {
+        resolvedReferenceImages = await importMediaList(referenceImages);
+      } catch (error) {
+        return fail(400, "media_import_failed", `Could not import reference images: ${error instanceof Error ? error.message : "download failed"}`);
+      }
+    } else {
+      resolvedReferenceImages = [];
+    }
+  }
 
   // Classifiers: the type is fixed, content is derived from the structured fields, and every change
   // is validated against the chains that use the classifier
@@ -528,6 +565,7 @@ export async function updatePrompt(user: PromptWriter, id: string, body: unknown
     ...(newSlug && { slug: newSlug }),
     ...(categoryId !== undefined && { categoryId: categoryId || null }),
     ...(mediaUrl !== undefined && { mediaUrl: mediaUrl || null }),
+    ...(resolvedReferenceImages !== undefined && { referenceImages: resolvedReferenceImages }),
     ...(bestWithModels !== undefined && { bestWithModels }),
     ...(bestWithMCP !== undefined && { bestWithMCP }),
     ...(workflowLink !== undefined && { workflowLink: workflowLink || null }),

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Loader2, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +48,8 @@ export function UpvoteButton({
   className,
 }: UpvoteButtonProps) {
   const router = useRouter();
+  const { data: session } = useSession();
+  const isAdmin = ((session?.user as { role?: string } | undefined)?.role) === "ADMIN";
   const t = useTranslations("vote");
   const tCommon = useTranslations("common");
   const [isVoted, setIsVoted] = useState(initialVoted);
@@ -63,16 +66,32 @@ export function UpvoteButton({
     setIsLoading(true);
 
     try {
-      const method = isVoted ? "DELETE" : "POST";
+      // Admins can upvote the same prompt up to 5x per day, so their click always adds a vote
+      const method = isAdmin ? "POST" : isVoted ? "DELETE" : "POST";
       const response = await fetch(voteUrl ?? `/api/prompts/${promptId}/vote`, {
         method,
       });
 
+      const data = await response.json().catch(() => ({}));
+
       if (!response.ok) {
+        // Expired/invalid session - ask to log in again instead of showing a generic error
+        if (response.status === 401) {
+          setShowLoginModal(true);
+          return;
+        }
+        // The user already voted (e.g. on a previous page visit) - reflect that instead of erroring
+        if (data?.error === "already_voted") {
+          setIsVoted(true);
+          return;
+        }
+        if (data?.error === "daily_vote_limit") {
+          toast.error(data?.message || "Tageslimit erreicht: maximal 5 Votes pro Bild und Tag");
+          return;
+        }
         throw new Error("Failed to vote");
       }
 
-      const data = await response.json();
       setIsVoted(data.voted);
       setVoteCount(data.voteCount);
       if (refreshAfterVote) router.refresh();

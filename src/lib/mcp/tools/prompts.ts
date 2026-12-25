@@ -224,7 +224,7 @@ export function registerPromptTools(server: McpServer, ctx: McpContext) {
       inputSchema: {
         title: z.string().min(1).max(200).describe("Title of the prompt"),
         content: z.string().min(1).describe("The prompt content. Can include variables like ${variable} or ${variable:default}"),
-        description: z.string().max(500).optional().describe("Optional description of the prompt"),
+        description: z.string().max(20000).optional().describe("Optional description of the prompt"),
         tags: tagNamesInput,
         category: categorySlugInput,
         isPrivate: isPrivateInput,

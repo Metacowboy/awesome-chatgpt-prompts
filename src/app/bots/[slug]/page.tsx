@@ -93,8 +93,8 @@ export default async function BotPage({ params }: BotPageProps) {
 
   const [userVote, changeRequests, pairings, teams, versions] = await Promise.all([
     session?.user
-      ? db.promptVote.findUnique({
-          where: { userId_promptId: { userId: session.user.id, promptId: bot.id } },
+      ? db.promptVote.findFirst({
+          where: { userId: session.user.id, promptId: bot.id },
           select: { userId: true },
         })
       : null,

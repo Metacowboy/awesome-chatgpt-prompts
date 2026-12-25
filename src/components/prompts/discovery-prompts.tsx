@@ -199,9 +199,9 @@ export async function DiscoveryPrompts({ isHomepage = false }: DiscoveryPromptsP
         </section>
       )}
 
-      {isHomepage && <LatestBots />}
+      {false && isHomepage && <LatestBots />}
 
-      {isHomepage && <FeaturedTeams />}
+      {false && isHomepage && <FeaturedTeams />}
 
       {/* Today's Most Upvoted Section */}
       {todaysMostUpvoted.length > 0 && (
@@ -263,7 +263,7 @@ export async function DiscoveryPrompts({ isHomepage = false }: DiscoveryPromptsP
                 <h2 className="text-xl font-semibold">{tDiscovery("recentlyUpdated")}</h2>
               </div>
               <Button variant="ghost" size="sm" asChild>
-                <Link href="/prompts" prefetch={false}>
+                <Link href="/prompts?sort=updated" prefetch={false}>
                   {t("browseAll")}
                   <ArrowRight className="ml-1.5 h-4 w-4" />
                 </Link>

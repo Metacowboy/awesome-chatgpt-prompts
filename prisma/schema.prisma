@@ -104,6 +104,7 @@ model Prompt {
   type                PromptType             @default(TEXT)
   isPrivate           Boolean                @default(false)
   mediaUrl            String?
+  referenceImages     String[]               @default([])
   viewCount           Int                    @default(0)
   createdAt           DateTime               @default(now())
   updatedAt           DateTime               @updatedAt
@@ -271,15 +272,16 @@ model CategorySubscription {
 }
 
 model PromptVote {
+  id        String   @id @default(cuid())
   userId    String
   promptId  String
   createdAt DateTime @default(now())
   prompt    Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@id([userId, promptId])
   @@index([userId])
   @@index([promptId])
+  @@index([userId, promptId])
   @@map("prompt_votes")
 }
 

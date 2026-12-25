@@ -17,6 +17,7 @@ import { isAIGenerationEnabled } from "@/lib/ai/generation";
 import { buildPageMetadata } from "@/lib/seo";
 import { promptListTypeWhere } from "@/lib/prompt-list";
 import { trendingWhere } from "@/lib/trending";
+import { localDayRangeUtc } from "@/lib/date-range";
 import config from "@/../prompts.config";
 
 export const revalidate = 60;
@@ -169,6 +170,7 @@ interface PromptsPageProps {
     page?: string;
     ai?: string;
     trending?: string;
+    date?: string;
   }>;
 }
 
@@ -184,7 +186,7 @@ function findCategory(categories: Awaited<ReturnType<typeof getCategories>>, par
 export async function generateMetadata({ searchParams }: PromptsPageProps): Promise<Metadata> {
   const params = await searchParams;
   const t = await getTranslations("seo");
-  const filters = [params.q, params.type, params.category, params.tag, params.trending].filter(Boolean);
+  const filters = [params.q, params.type, params.category, params.tag, params.trending, params.date].filter(Boolean);
 
   // A single category or tag filter shows the same prompts as its own landing page
   if (filters.length === 1 && params.category) {
@@ -319,15 +321,22 @@ export default async function PromptsPage({ searchParams }: PromptsPageProps) {
       }
     }
     
+    if (params.date) {
+      const range = localDayRangeUtc(params.date);
+      if (range) {
+        where.createdAt = { gte: range.gte, lt: range.lt };
+      }
+    }
+
     // Build order by clause
-    const isUpvoteSort = params.sort === "upvotes";
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let orderBy: any = { createdAt: "desc" };
     if (params.sort === "oldest") {
       orderBy = { createdAt: "asc" };
-    } else if (isUpvoteSort) {
-      // Sort by vote count descending
+    } else if (params.sort === "upvotes") {
       orderBy = { votes: { _count: "desc" } };
+    } else if (params.sort === "updated") {
+      orderBy = { updatedAt: "desc" };
     }
 
     // Fetch initial prompts (first page) - cached
@@ -359,6 +368,20 @@ export default async function PromptsPage({ searchParams }: PromptsPageProps) {
         </div>
       </div>
       
+      {params.date && (
+        <div className="mb-4 flex items-center gap-2 text-xs">
+          <span className="rounded-md bg-muted px-2 py-1 font-medium">
+            Created on {params.date}
+          </span>
+          <Link
+            href="/prompts"
+            className="text-muted-foreground underline hover:text-foreground"
+          >
+            clear filter
+          </Link>
+        </div>
+      )}
+
       <FilterProvider>
         <Suspense fallback={null}>
           <div className="mb-4">
@@ -390,6 +413,7 @@ export default async function PromptsPage({ searchParams }: PromptsPageProps) {
                 tag: params.tag,
                 sort: params.sort,
                 trending: params.trending === "1" ? "1" : undefined,
+                date: params.date,
               }}
             />
           </main>

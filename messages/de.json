@@ -418,7 +418,17 @@
     "learnHowToWritePrompts": "Lernen Sie, effektive Prompts zu schreiben →",
     "structuredFormatDetected": "{format}-Format erkannt",
     "structuredFormatWarningDescription": "Ihr Prompt-Inhalt sieht nach strukturierten Daten aus. Erwägen Sie den Wechsel in den strukturierten Modus für bessere Syntaxhervorhebung und Validierung.",
-    "switchToStructured": "Zu {format} wechseln"
+    "switchToStructured": "Zu {format} wechseln",
+    "referenceMaterials": "Referenzmaterialien",
+    "addReference": "Referenzbilder hinzufügen",
+    "removeReference": "Referenzbild entfernen",
+    "referenceImageAlt": "Referenzbild {n}",
+    "previousReference": "Vorherige Referenzbilder",
+    "nextReference": "Nächste Referenzbilder",
+    "referenceUploadError": "Referenzbild konnte nicht hochgeladen werden",
+    "referenceSaveError": "Referenzbilder konnten nicht gespeichert werden",
+    "referenceMaxError": "Maximal {max} Referenzbilder",
+    "referenceSaved": "Referenzbilder gespeichert"
   },
   "changeRequests": {
     "title": "Änderungsanfragen",

@@ -80,7 +80,7 @@ export const PROMPT_BUILDER_TOOLS = [
         properties: {
           description: {
             type: "string",
-            description: "The description for the prompt (max 500 characters)"
+            description: "The description for the prompt (max 20000 characters)"
           }
         },
         required: ["description"]
@@ -429,7 +429,7 @@ export async function executeToolCall(
     }
 
     case "set_description": {
-      const description = (args.description as string).substring(0, 500);
+      const description = (args.description as string).substring(0, 20000);
       newState.description = description;
       return {
         result: { success: true, data: { description } },

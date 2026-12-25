@@ -11,6 +11,7 @@ import Link from "next/link";
 import { VariableToolbar } from "./variable-toolbar";
 import { VariableWarning } from "./variable-warning";
 import { VariableHint } from "./variable-hint";
+import { VideoEmbed, getEmbedUrl } from "./video-embed";
 import { StructuredFormatWarning } from "./structured-format-warning";
 import { ContributorSearch } from "./contributor-search";
 import { PromptBuilder, type PromptBuilderHandle } from "./prompt-builder";
@@ -177,7 +178,11 @@ function MediaField({ form, t, promptType, promptContent }: MediaFieldProps) {
                 <div className="space-y-2">
                   <div className="relative inline-block">
                     {isVideoType ? (
-                      <video src={mediaUrl} controls className="max-h-40 rounded-md border" />
+                      getEmbedUrl(mediaUrl) ? (
+                        <VideoEmbed url={mediaUrl} title="Preview" className="w-full max-w-md aspect-video rounded-md border block" />
+                      ) : (
+                        <video src={mediaUrl} controls className="max-h-40 rounded-md border" />
+                      )
                     ) : isAudioType ? (
                       <audio src={mediaUrl} controls className="w-full max-w-md" />
                     ) : (
@@ -248,11 +253,15 @@ function MediaField({ form, t, promptType, promptContent }: MediaFieldProps) {
               {mediaUrl ? (
                 <div className="relative inline-block">
                   {isVideoType ? (
-                    <video
-                      src={mediaUrl}
-                      controls
-                      className="max-h-40 rounded-md border"
-                    />
+                    getEmbedUrl(mediaUrl) ? (
+                      <VideoEmbed url={mediaUrl} title="Preview" className="w-full max-w-md aspect-video rounded-md border block" />
+                    ) : (
+                      <video
+                        src={mediaUrl}
+                        controls
+                        className="max-h-40 rounded-md border"
+                      />
+                    )
                   ) : isAudioType ? (
                     <audio
                       src={mediaUrl}
@@ -344,7 +353,7 @@ function MediaField({ form, t, promptType, promptContent }: MediaFieldProps) {
 
 const createPromptSchema = (t: (key: string) => string) => z.object({
   title: z.string().min(1, t("titleRequired")).max(200),
-  description: z.string().max(500).optional(),
+  description: z.string().max(20000).optional(),
   content: z.string().min(1, t("contentRequired")),
   type: z.enum(["TEXT", "IMAGE", "VIDEO", "AUDIO", "SKILL", "TASTE"]), // Output type, SKILL, or TASTE
   structuredFormat: z.enum(["JSON", "YAML"]).optional(),
